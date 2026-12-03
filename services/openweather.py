@@ -124,119 +124,24 @@ def normalize_current_weather(raw: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
-def _demo_current_weather(city: str) -> Dict[str, Any]:
-    """Fallback weather payload used only when the API key is not yet activated."""
-    presets = {
-        "chennai": ("Chennai", "IN", 13.0827, 80.2707, 31.4, "Clouds", "Scattered Clouds", "03d"),
-        "bengaluru": ("Bengaluru", "IN", 12.9716, 77.5946, 25.8, "Clear", "Clear Sky", "01d"),
-        "mumbai": ("Mumbai", "IN", 19.0760, 72.8777, 29.5, "Rain", "Light Rain", "10d"),
-        "london": ("London", "GB", 51.5074, -0.1278, 12.2, "Clouds", "Overcast Clouds", "04d"),
-        "tokyo": ("Tokyo", "JP", 35.6762, 139.6503, 16.4, "Clear", "Clear Sky", "01d"),
-        "new york": ("New York", "US", 40.7128, -74.0060, 14.1, "Clear", "Few Clouds", "02d"),
-        "sydney": ("Sydney", "AU", -33.8688, 151.2093, 22.7, "Clear", "Sunny", "01d"),
-        "dubai": ("Dubai", "AE", 25.2048, 55.2708, 33.2, "Clear", "Clear Sky", "01d"),
-    }
-    key = city.strip().lower()
-    name, country, lat, lon, temp, cond, desc, icon = presets.get(
-        key, (city.strip().title() or "Chennai", "IN", 13.0827, 80.2707, 28.5, "Clear", "Clear Sky", "01d")
-    )
-    now = int(time.time())
-    return {
-        "city": name,
-        "country": country,
-        "coord": {"lat": lat, "lon": lon},
-        "temp": temp,
-        "feels_like": round(temp + 1.8, 1),
-        "temp_min": round(temp - 2.0, 1),
-        "temp_max": round(temp + 2.5, 1),
-        "humidity": 66,
-        "pressure": 1012,
-        "wind_speed": 4.2,
-        "wind_deg": 135,
-        "clouds": 24,
-        "visibility": 10000,
-        "condition": cond,
-        "description": desc,
-        "icon": icon,
-        "is_night": False,
-        "sunrise": now - 21600,
-        "sunset": now + 21600,
-        "timezone": 19800,
-        "dt": now,
-        "is_demo": True,
-    }
-
-
-def _demo_forecast(city: str) -> Dict[str, Any]:
-    """Fallback 5-day / 3-hour forecast used only when the API key is not yet activated."""
-    base = _demo_current_weather(city)
-    now = int(time.time())
-    items = []
-    for idx in range(40):
-        ts = now + idx * 10800
-        dt_txt = time.strftime("%Y-%m-%d %H:%M:%S", time.gmtime(ts))
-        temp = round(base["temp"] + ((idx % 4) - 1.5) * 1.4, 1)
-        items.append({
-            "dt": ts,
-            "dt_txt": dt_txt,
-            "temp": temp,
-            "feels_like": round(temp + 1.5, 1),
-            "temp_min": round(temp - 1.2, 1),
-            "temp_max": round(temp + 1.4, 1),
-            "humidity": 60 + (idx % 5) * 4,
-            "pressure": 1012,
-            "wind_speed": round(3.2 + (idx % 3) * 0.9, 1),
-            "wind_deg": 120,
-            "pop": (idx % 4) * 15,
-            "condition": base["condition"],
-            "description": base["description"],
-            "icon": base["icon"],
-        })
-    return {
-        "city": base["city"],
-        "country": base["country"],
-        "coord": base["coord"],
-        "timezone": base["timezone"],
-        "sunrise": base["sunrise"],
-        "sunset": base["sunset"],
-        "items": items,
-        "is_demo": True,
-    }
-
-
 def fetch_current_weather(city: str) -> Dict[str, Any]:
     """Fetch current weather for a city name."""
     url = f"{Config.OPENWEATHER_BASE_URL}/weather"
-    try:
-        raw = _make_request(url, {"q": city, "units": "metric"})
-        return normalize_current_weather(raw)
-    except WeatherAPIError as exc:
-        if exc.status_code in (401, 503):
-            return _demo_current_weather(city)
-        raise
+    raw = _make_request(url, {"q": city, "units": "metric"})
+    return normalize_current_weather(raw)
 
 
 def fetch_weather_by_coords(lat: float, lon: float) -> Dict[str, Any]:
     """Fetch current weather by geographic coordinates."""
     url = f"{Config.OPENWEATHER_BASE_URL}/weather"
-    try:
-        raw = _make_request(url, {"lat": lat, "lon": lon, "units": "metric"})
-        return normalize_current_weather(raw)
-    except WeatherAPIError as exc:
-        if exc.status_code in (401, 503):
-            return _demo_current_weather("Chennai")
-        raise
+    raw = _make_request(url, {"lat": lat, "lon": lon, "units": "metric"})
+    return normalize_current_weather(raw)
 
 
 def fetch_forecast(city: str) -> Dict[str, Any]:
     """Fetch 5-day / 3-hour forecast for a city."""
     url = f"{Config.OPENWEATHER_BASE_URL}/forecast"
-    try:
-        raw = _make_request(url, {"q": city, "units": "metric"})
-    except WeatherAPIError as exc:
-        if exc.status_code in (401, 503):
-            return _demo_forecast(city)
-        raise
+    raw = _make_request(url, {"q": city, "units": "metric"})
     city_info = raw.get("city", {})
     items = []
     for entry in raw.get("list", []):

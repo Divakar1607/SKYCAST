@@ -30,24 +30,37 @@
     <div class="glass-card p-4 h-100">
       <h5 class="fw-bold mb-3">Weather Notifications</h5>
       <p class="small text-secondary">Receive browser alerts for rain forecasts or high temperatures.</p>
-      <button id="enable-notif-btn" class="btn btn-sky">Enable Browser Notifications</button>
+      <button id="enable-notif-btn" type="button" class="btn btn-sky">Enable Browser Notifications</button>
+      <div id="notif-status" class="small mt-2 text-info"></div>
     </div>
   </div>
 </div>
 {% endblock %}
 {% block scripts %}
 <script>
-  document.getElementById("enable-notif-btn").addEventListener("click", async () => {
-    if (!("Notification" in window)) {
-      alert("Browser notifications are not supported.");
-      return;
-    }
-    const perm = await Notification.requestPermission();
-    if (perm === "granted") {
-      new Notification("SKYCAST Notifications Enabled", { body: "You will be notified of key weather updates." });
-    } else {
-      alert("Notification permission was not granted.");
-    }
+  document.addEventListener("DOMContentLoaded", () => {
+    const btn = document.getElementById("enable-notif-btn");
+    const status = document.getElementById("notif-status");
+    if (!btn) return;
+    btn.addEventListener("click", async () => {
+      if (!("Notification" in window)) {
+        status.textContent = "Browser notifications are not supported in this browser.";
+        return;
+      }
+      try {
+        const perm = await Notification.requestPermission();
+        if (perm === "granted") {
+          status.textContent = "Notifications enabled!";
+          new Notification("SKYCAST Notifications Enabled", { body: "You will be notified of key weather updates." });
+        } else if (perm === "denied") {
+          status.textContent = "Notifications are blocked in your browser site settings. Click the lock/info icon in the address bar to allow them.";
+        } else {
+          status.textContent = "Notification prompt was dismissed.";
+        }
+      } catch (err) {
+        status.textContent = "Unable to request notification permission.";
+      }
+    });
   });
 </script>
 {% endblock %}
