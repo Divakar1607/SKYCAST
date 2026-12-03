@@ -178,25 +178,21 @@
     const globeGroup = new THREE.Group();
     scene.add(globeGroup);
 
-    // Earth sphere with procedural wireframe + atmospheric glow
+    // Earth sphere with real world map texture + atmospheric glow
+    const textureLoader = new THREE.TextureLoader();
+    textureLoader.setCrossOrigin("anonymous");
+    const earthTexture = textureLoader.load(
+      "https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/textures/planets/earth_atmos_2048.jpg"
+    );
+
     const earthGeo = new THREE.SphereGeometry(1.45, 48, 48);
     const earthMat = new THREE.MeshPhongMaterial({
-      color: 0x0f294a,
-      emissive: 0x081629,
+      map: earthTexture,
       specular: 0x38bdf8,
-      shininess: 25,
+      shininess: 18,
     });
     const earthMesh = new THREE.Mesh(earthGeo, earthMat);
     globeGroup.add(earthMesh);
-
-    const wireGeo = new THREE.SphereGeometry(1.465, 24, 24);
-    const wireMat = new THREE.MeshBasicMaterial({
-      color: 0x38bdf8,
-      wireframe: true,
-      transparent: true,
-      opacity: 0.22,
-    });
-    globeGroup.add(new THREE.Mesh(wireGeo, wireMat));
 
     // Atmosphere halo
     const haloGeo = new THREE.SphereGeometry(1.56, 32, 32);
