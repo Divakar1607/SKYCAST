@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 class="fw-bold mb-4">Hourly <span class="text-gradient">Forecast</span></h2>
+<div id="hourly-timeline" class="hourly-scroll">
+  <div class="glass-card p-4 hourly-item skeleton" style="height:180px;"></div>
+  <div class="glass-card p-4 hourly-item skeleton" style="height:180px;"></div>
+  <div class="glass-card p-4 hourly-item skeleton" style="height:180px;"></div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  async function loadHourly(city) {
+    const box = document.getElementById("hourly-timeline");
+    try {
+      const data = await SKYCAST.apiGet(`/api/forecast?city=${encodeURIComponent(city)}`);
+      const items = (data.items || []).slice(0, 12);
+      box.innerHTML = items.map(i => `
+        <div class="glass-card p-3 hourly-item text-center">
+          <div class="small text-secondary mb-1">${(i.dt_txt || "").slice(11, 16)}</div>
+          <img src="https://openweathermap.org/img/wn/${i.icon}.png" alt="${i.description}" width="48" height="48" />
+          <div class="fs-4 fw-bold my-1">${SKYCAST.formatTemp(i.temp)}</div>
+          <div class="small text-info mb-1">${i.condition}</div>
+          <div class="small text-secondary"><i class="bi bi-umbrella me-1"></i>${i.pop}%</div>
+          <div class="small text-secondary"><i class="bi bi-wind me-1"></i>${i.wind_speed} m/s</div>
+        </div>
+      `).join("");
+    } catch (err) {
+      box.innerHTML = `<div class="alert alert-warning w-100">${err.message}</div>`;
+    }
+  }
+  document.addEventListener("DOMContentLoaded", () => {
+    loadHourly(SKYCAST.getCity());
+    window.addEventListener("skycast:unitChange", () => loadHourly(SKYCAST.getCity()));
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 class="fw-bold mb-4">Five-Day <span class="text-gradient">Forecast</span></h2>
+<div id="forecast-grid" class="row g-4"></div>
+{% endblock %}
+{% block scripts %}
+<script>
+  async function loadForecast(city) {
+    const grid = document.getElementById("forecast-grid");
+    try {
+      const data = await SKYCAST.apiGet(`/api/forecast?city=${encodeURIComponent(city)}`);
+      const days = data.daily || [];
+      grid.innerHTML = days.map(d => `
+        <div class="col-md-6 col-lg">
+          <div class="glass-card p-4 text-center h-100">
+            <div class="fw-semibold text-info mb-2">${d.date}</div>
+            <img src="https://openweathermap.org/img/wn/${d.icon}@2x.png" alt="${d.description}" width="64" height="64" />
+            <div class="fs-3 fw-bold my-2">${SKYCAST.formatTemp(d.temp_avg)}</div>
+            <div class="small text-secondary mb-2">${d.description}</div>
+            <div class="small">Min: <strong>${SKYCAST.formatTemp(d.temp_min)}</strong> · Max: <strong>${SKYCAST.formatTemp(d.temp_max)}</strong></div>
+            <div class="small text-info mt-2"><i class="bi bi-umbrella me-1"></i>Rain: ${d.rain_prob}%</div>
+          </div>
+        </div>
+      `).join("");
+    } catch (err) {
+      grid.innerHTML = `<div class="col-12"><div class="alert alert-warning">${err.message}</div></div>`;
+    }
+  }
+  document.addEventListener("DOMContentLoaded", () => {
+    loadForecast(SKYCAST.getCity());
+    window.addEventListener("skycast:unitChange", () => loadForecast(SKYCAST.getCity()));
+  });
+</script>
+{% endblock %}

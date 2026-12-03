@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2 class="fw-bold mb-0">Live <span class="text-gradient">Weather</span></h2>
+  <button class="btn btn-glass" onclick="loadLive(SKYCAST.getCity())"><i class="bi bi-arrow-clockwise me-1"></i>Refresh</button>
+</div>
+<div id="live-container" class="glass-card p-4">
+  <div class="skeleton" style="height: 220px;"></div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  async function loadLive(city) {
+    const el = document.getElementById("live-container");
+    try {
+      const d = await SKYCAST.apiGet(`/api/weather?city=${encodeURIComponent(city)}`);
+      if (window.SKYCAST_3D) window.SKYCAST_3D.setWeatherVisual(d.condition, d.is_night);
+      el.innerHTML = `
+        <div class="row align-items-center g-4">
+          <div class="col-md-6">
+            <h3 class="fw-bold">${d.city}, ${d.country}</h3>
+            <p class="text-secondary">${d.description}</p>
+            <div class="display-1 fw-bold">${SKYCAST.formatTemp(d.temp)}</div>
+            <p class="text-secondary mt-2">Min: ${SKYCAST.formatTemp(d.temp_min)} · Max: ${SKYCAST.formatTemp(d.temp_max)}</p>
+          </div>
+          <div class="col-md-6">
+            <div class="row g-3">
+              <div class="col-6"><div class="p-3 rounded-3 border border-info border-opacity-25"><small class="text-secondary">Feels Like</small><div class="fs-5 fw-bold">${SKYCAST.formatTemp(d.feels_like)}</div></div></div>
+              <div class="col-6"><div class="p-3 rounded-3 border border-info border-opacity-25"><small class="text-secondary">Humidity</small><div class="fs-5 fw-bold">${d.humidity}%</div></div></div>
+              <div class="col-6"><div class="p-3 rounded-3 border border-info border-opacity-25"><small class="text-secondary">Wind</small><div class="fs-5 fw-bold">${d.wind_speed} m/s (${d.wind_deg ?? 0}°)</div></div></div>
+              <div class="col-6"><div class="p-3 rounded-3 border border-info border-opacity-25"><small class="text-secondary">Pressure</small><div class="fs-5 fw-bold">${d.pressure} hPa</div></div></div>
+            </div>
+          </div>
+        </div>`;
+    } catch (err) {
+      el.innerHTML = `<div class="alert alert-warning mb-0">${err.message}</div>`;
+    }
+  }
+  document.addEventListener("DOMContentLoaded", () => {
+    loadLive(SKYCAST.getCity());
+    window.addEventListener("skycast:unitChange", () => loadLive(SKYCAST.getCity()));
+  });
+</script>
+{% endblock %}

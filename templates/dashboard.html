@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+  <div>
+    <h2 class="fw-bold mb-0">Weather <span class="text-gradient">Dashboard</span></h2>
+    <small id="last-updated" class="text-secondary">Loading...</small>
+  </div>
+  <div class="d-flex flex-wrap gap-2 no-print">
+    <form id="dash-search-form" class="search-wrapper d-flex gap-2">
+      <div class="position-relative">
+        <input id="dash-city-input" type="text" class="form-control bg-transparent text-reset border-info border-opacity-50" placeholder="Search city..." autocomplete="off" />
+        <div id="dash-autocomplete" class="autocomplete-list d-none"></div>
+      </div>
+      <button type="submit" class="btn btn-sky"><i class="bi bi-search"></i></button>
+    </form>
+    <button id="dash-geo-btn" class="btn btn-glass" title="Detect Location"><i class="bi bi-geo-alt"></i></button>
+    <button id="dash-refresh-btn" class="btn btn-glass" title="Refresh"><i class="bi bi-arrow-clockwise"></i></button>
+    <button id="dash-fav-btn" class="btn btn-glass" title="Add to Favourites"><i class="bi bi-star"></i></button>
+    <button id="dash-export-btn" class="btn btn-glass" title="Export JSON"><i class="bi bi-download"></i></button>
+    <button onclick="window.print()" class="btn btn-glass" title="Print / Save PDF"><i class="bi bi-file-earmark-pdf"></i></button>
+    <button id="dash-share-btn" class="btn btn-glass" title="Share"><i class="bi bi-share"></i></button>
+  </div>
+</div>
+
+<div id="dash-error" class="alert alert-warning d-none"></div>
+
+<div class="row g-4 mb-4">
+  <div class="col-lg-7">
+    <div id="dash-main-card" class="glass-card p-4 h-100">
+      <div class="skeleton mb-3" style="height:36px;width:50%;"></div>
+      <div class="skeleton mb-3" style="height:72px;width:40%;"></div>
+      <div class="skeleton" style="height:24px;width:70%;"></div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="glass-card p-4 h-100 d-flex flex-column justify-content-between">
+      <h5 class="fw-bold mb-3"><i class="bi bi-sunrise text-warning me-2"></i>Sun &amp; Daylight</h5>
+      <div class="text-center my-2">
+        <svg class="sun-arc-svg" viewBox="0 0 300 130">
+          <path d="M 20 110 A 130 110 0 0 1 280 110" fill="none" stroke="rgba(125,211,252,0.25)" stroke-width="3" stroke-dasharray="6 4" />
+          <circle id="sun-dot" cx="150" cy="20" r="9" fill="#FACC15" />
+        </svg>
+      </div>
+      <div class="d-flex justify-content-between small text-secondary">
+        <div><span data-i18n="sunrise">Sunrise</span>: <strong id="sun-rise" class="text-reset">--:--</strong></div>
+        <div><span data-i18n="sunset">Sunset</span>: <strong id="sun-set" class="text-reset">--:--</strong></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-12">
+    <div class="glass-card p-4">
+      <h5 class="fw-bold mb-1"><i class="bi bi-lightbulb text-info me-2"></i><span data-i18n="recommendations">Smart Recommendations</span></h5>
+      <p class="small text-secondary mb-3" data-i18n="disclaimer">General suggestions based on current weather, not official emergency warnings.</p>
+      <div id="dash-recommendations" class="row g-3"></div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  let currentWeatherData = null;
+
+  async function loadDashboard(city) {
+    const errBox = document.getElementById("dash-error");
+    errBox.classList.add("d-none");
+    try {
+      const data = await SKYCAST.apiGet(`/api/weather?city=${encodeURIComponent(city)}`);
+      currentWeatherData = data;
+      SKYCAST.setCity(data.city);
+      if (window.SKYCAST_3D) window.SKYCAST_3D.setWeatherVisual(data.condition, data.is_night);
+
+      document.getElementById("last-updated").textContent = `Last updated: ${new Date().toLocaleTimeString()}`;
+      document.getElementById("dash-main-card").innerHTML = `
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <h3 class="fw-bold mb-0">${data.city}, ${data.country}</h3>
+            <p class="text-secondary mb-2">${data.description}</p>
+          </div>
+          <img src="https://openweathermap.org/img/wn/${data.icon}@2x.png" alt="${data.description}" width="72" height="72" />
+        </div>
+        <div class="display-2 fw-bold my-2">${SKYCAST.formatTemp(data.temp)}</div>
+        <div class="row g-3 mt-3 pt-3 border-top border-secondary border-opacity-25 small">
+          <div class="col-6 col-sm-4"><span class="text-secondary" data-i18n="feelsLike">Feels Like</span><div class="fw-bold fs-6">${SKYCAST.formatTemp(data.feels_like)}</div></div>
+          <div class="col-6 col-sm-4"><span class="text-secondary" data-i18n="humidity">Humidity</span><div class="fw-bold fs-6">${data.humidity}%</div></div>
+          <div class="col-6 col-sm-4"><span class="text-secondary" data-i18n="wind">Wind Speed</span><div class="fw-bold fs-6">${data.wind_speed} m/s</div></div>
+          <div class="col-6 col-sm-4"><span class="text-secondary" data-i18n="pressure">Pressure</span><div class="fw-bold fs-6">${data.pressure} hPa</div></div>
+          <div class="col-6 col-sm-4"><span class="text-secondary" data-i18n="visibility">Visibility</span><div class="fw-bold fs-6">${data.visibility ? (data.visibility / 1000).toFixed(1) + ' km' : '--'}</div></div>
+          <div class="col-6 col-sm-4"><span class="text-secondary">Clouds</span><div class="fw-bold fs-6">${data.clouds ?? '--'}%</div></div>
+        </div>
+      `;
+
+      document.getElementById("sun-rise").textContent = SKYCAST.formatTime(data.sunrise, data.timezone);
+      document.getElementById("sun-set").textContent = SKYCAST.formatTime(data.sunset, data.timezone);
+
+      const recs = data.recommendations || [];
+      document.getElementById("dash-recommendations").innerHTML = recs.map(r => `
+        <div class="col-md-4">
+          <div class="p-3 rounded-3 border border-info border-opacity-25 h-100">
+            <h6 class="fw-bold text-info mb-1">${r.title}</h6>
+            <p class="small text-secondary mb-0">${r.detail}</p>
+          </div>
+        </div>
+      `).join("");
+    } catch (err) {
+      errBox.textContent = err.message;
+      errBox.classList.remove("d-none");
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    loadDashboard(SKYCAST.getCity());
+    window.addEventListener("skycast:unitChange", () => loadDashboard(SKYCAST.getCity()));
+
+    SKYCAST.setupAutocomplete("dash-city-input", "dash-autocomplete", (city) => loadDashboard(city));
+    document.getElementById("dash-search-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const val = document.getElementById("dash-city-input").value.trim();
+      if (val) loadDashboard(val);
+    });
+    document.getElementById("dash-geo-btn").addEventListener("click", () => SKYCAST.detectLocation((d) => loadDashboard(d.city)));
+    document.getElementById("dash-refresh-btn").addEventListener("click", () => loadDashboard(SKYCAST.getCity()));
+    document.getElementById("dash-export-btn").addEventListener("click", () => currentWeatherData && SKYCAST.exportJSON(currentWeatherData));
+    document.getElementById("dash-share-btn").addEventListener("click", () => {
+      if (currentWeatherData) SKYCAST.shareWeather(currentWeatherData.city, SKYCAST.formatTemp(currentWeatherData.temp), currentWeatherData.description);
+    });
+    document.getElementById("dash-fav-btn").addEventListener("click", async () => {
+      if (!currentWeatherData) return;
+      await fetch("/api/favourites", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          city: currentWeatherData.city,
+          country: currentWeatherData.country,
+          lat: currentWeatherData.coord?.lat,
+          lon: currentWeatherData.coord?.lon,
+        }),
+      });
+      alert(`${currentWeatherData.city} added to Favourites!`);
+    });
+  });
+</script>
+{% endblock %}
