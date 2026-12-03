@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 class="fw-bold mb-4">City <span class="text-gradient">Comparison</span></h2>
+<form id="compare-form" class="glass-card p-4 mb-4 d-flex flex-wrap gap-2">
+  <input id="compare-input" type="text" class="form-control flex-grow-1 bg-transparent text-reset border-info border-opacity-50" value="Chennai, Bengaluru, Mumbai" placeholder="Enter comma-separated cities..." />
+  <button type="submit" class="btn btn-sky">Compare Cities</button>
+</form>
+<div id="compare-results" class="row g-4"></div>
+{% endblock %}
+{% block scripts %}
+<script>
+  async function runCompare() {
+    const raw = document.getElementById("compare-input").value.trim();
+    const box = document.getElementById("compare-results");
+    try {
+      const data = await SKYCAST.apiGet(`/api/compare?cities=${encodeURIComponent(raw)}`);
+      box.innerHTML = (data.cities || []).map(c => `
+        <div class="col-md-4">
+          <div class="glass-card p-4 h-100">
+            <h4 class="fw-bold">${c.city}, ${c.country}</h4>
+            <div class="display-5 fw-bold text-info my-2">${SKYCAST.formatTemp(c.temp)}</div>
+            <div class="text-secondary mb-3">${c.description}</div>
+            <div class="small">Humidity: <strong>${c.humidity}%</strong></div>
+            <div class="small">Wind: <strong>${c.wind_speed} m/s</strong></div>
+            <div class="small">Pressure: <strong>${c.pressure} hPa</strong></div>
+          </div>
+        </div>
+      `).join("");
+    } catch (err) {
+      box.innerHTML = `<div class="col-12"><div class="alert alert-warning">${err.message}</div></div>`;
+    }
+  }
+  document.addEventListener("DOMContentLoaded", () => {
+    runCompare();
+    document.getElementById("compare-form").addEventListener("submit", (e) => { e.preventDefault(); runCompare(); });
+    window.addEventListener("skycast:unitChange", runCompare);
+  });
+</script>
+{% endblock %}

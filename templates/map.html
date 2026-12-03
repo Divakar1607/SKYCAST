@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block head_extra %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+{% endblock %}
+{% block content %}
+<h2 class="fw-bold mb-4">Interactive <span class="text-gradient">Weather Map</span></h2>
+<div class="glass-card p-3">
+  <div id="weather-map"></div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", async () => {
+    const map = L.map("weather-map").setView([13.0827, 80.2707], 5);
+    L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
+      attribution: "&copy; OpenStreetMap &copy; CARTO",
+    }).addTo(map);
+
+    try {
+      const d = await SKYCAST.apiGet(`/api/weather?city=${encodeURIComponent(SKYCAST.getCity())}`);
+      if (d.coord && d.coord.lat != null) {
+        map.setView([d.coord.lat, d.coord.lon], 8);
+        L.marker([d.coord.lat, d.coord.lon])
+          .addTo(map)
+          .bindPopup(`<strong>${d.city}, ${d.country}</strong><br>${SKYCAST.formatTemp(d.temp)} · ${d.description}`)
+          .openPopup();
+      }
+    } catch {}
+  });
+</script>
+{% endblock %}

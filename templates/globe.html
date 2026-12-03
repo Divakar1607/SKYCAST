@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row g-4 align-items-center">
+  <div class="col-lg-8">
+    <div class="glass-card p-3">
+      <div id="globe-container"></div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="glass-card p-4">
+      <h4 class="fw-bold mb-2">3D Weather <span class="text-gradient">Globe</span></h4>
+      <p class="small text-secondary mb-3">Drag to rotate the Earth. Click any golden city marker to inspect live weather.</p>
+      <div id="globe-city-info" class="p-3 rounded-3 border border-info border-opacity-25">
+        <div class="text-secondary small">Select a marker on the globe...</div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const cities = [
+      { name: "Chennai", lat: 13.0827, lon: 80.2707 },
+      { name: "London", lat: 51.5074, lon: -0.1278 },
+      { name: "New York", lat: 40.7128, lon: -74.0060 },
+      { name: "Tokyo", lat: 35.6762, lon: 139.6503 },
+      { name: "Sydney", lat: -33.8688, lon: 151.2093 },
+      { name: "Dubai", lat: 25.2048, lon: 55.2708 },
+    ];
+    if (window.SKYCAST_3D) {
+      window.SKYCAST_3D.initGlobe("globe-container", cities, async (cityObj) => {
+        const box = document.getElementById("globe-city-info");
+        box.innerHTML = `<div class="small text-info">Loading ${cityObj.name}...</div>`;
+        try {
+          const d = await SKYCAST.apiGet(`/api/weather?city=${encodeURIComponent(cityObj.name)}`);
+          box.innerHTML = `
+            <h5 class="fw-bold mb-1">${d.city}, ${d.country}</h5>
+            <div class="fs-2 fw-bold text-info">${SKYCAST.formatTemp(d.temp)}</div>
+            <div class="small text-secondary mb-2">${d.description}</div>
+            <div class="small">Humidity: ${d.humidity}% · Wind: ${d.wind_speed} m/s</div>
+          `;
+        } catch (err) {
+          box.innerHTML = `<div class="text-warning small">${err.message}</div>`;
+        }
+      });
+    }
+  });
+</script>
+{% endblock %}

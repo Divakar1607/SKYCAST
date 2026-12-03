@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 class="fw-bold mb-4">Favourite <span class="text-gradient">Cities</span></h2>
+<div id="fav-grid" class="row g-4"></div>
+{% endblock %}
+{% block scripts %}
+<script>
+  async function loadFavourites() {
+    const grid = document.getElementById("fav-grid");
+    try {
+      const data = await SKYCAST.apiGet("/api/favourites");
+      const favs = data.favourites || [];
+      if (favs.length === 0) {
+        grid.innerHTML = `<div class="col-12"><div class="glass-card p-4 text-secondary">No favourite cities saved yet. Add one from the Dashboard!</div></div>`;
+        return;
+      }
+      grid.innerHTML = favs.map(f => `
+        <div class="col-md-4">
+          <div class="glass-card p-4 d-flex justify-content-between align-items-center">
+            <div>
+              <h5 class="fw-bold mb-1">${f.city}${f.country ? ', ' + f.country : ''}</h5>
+              <a href="/dashboard?city=${encodeURIComponent(f.city)}" class="small text-info text-decoration-none">Open Dashboard &rarr;</a>
+            </div>
+            <button class="btn btn-glass btn-sm text-danger" onclick="removeFav('${f.city}')"><i class="bi bi-trash"></i></button>
+          </div>
+        </div>
+      `).join("");
+    } catch (err) {
+      grid.innerHTML = `<div class="col-12"><div class="alert alert-warning">${err.message}</div></div>`;
+    }
+  }
+
+  async function removeFav(city) {
+    await fetch(`/api/favourites?city=${encodeURIComponent(city)}`, { method: "DELETE" });
+    loadFavourites();
+  }
+
+  document.addEventListener("DOMContentLoaded", loadFavourites);
+</script>
+{% endblock %}

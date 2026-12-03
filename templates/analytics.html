@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 class="fw-bold mb-4">Weather <span class="text-gradient">Analytics</span></h2>
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="glass-card p-4">
+      <h5 class="fw-bold mb-3">Temperature Trend (°C)</h5>
+      <canvas id="tempChart"></canvas>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="glass-card p-4">
+      <h5 class="fw-bold mb-3">Humidity (%) &amp; Wind Speed (m/s)</h5>
+      <canvas id="humidityChart"></canvas>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  document.addEventListener("DOMContentLoaded", async () => {
+    try {
+      const data = await SKYCAST.apiGet(`/api/forecast?city=${encodeURIComponent(SKYCAST.getCity())}`);
+      const items = (data.items || []).slice(0, 12);
+      const labels = items.map(i => (i.dt_txt || "").slice(5, 16));
+
+      new Chart(document.getElementById("tempChart"), {
+        type: "line",
+        data: {
+          labels,
+          datasets: [{
+            label: "Temp (°C)",
+            data: items.map(i => i.temp),
+            borderColor: "#38BDF8",
+            backgroundColor: "rgba(56, 189, 248, 0.2)",
+            fill: true,
+            tension: 0.4,
+          }],
+        },
+        options: { plugins: { legend: { labels: { color: "#CBD5E1" } } }, scales: { x: { ticks: { color: "#CBD5E1" } }, y: { ticks: { color: "#CBD5E1" } } } },
+      });
+
+      new Chart(document.getElementById("humidityChart"), {
+        type: "bar",
+        data: {
+          labels,
+          datasets: [
+            { label: "Humidity (%)", data: items.map(i => i.humidity), backgroundColor: "rgba(167, 139, 250, 0.6)" },
+            { label: "Wind (m/s)", data: items.map(i => i.wind_speed), backgroundColor: "rgba(250, 204, 21, 0.7)" },
+          ],
+        },
+        options: { plugins: { legend: { labels: { color: "#CBD5E1" } } }, scales: { x: { ticks: { color: "#CBD5E1" } }, y: { ticks: { color: "#CBD5E1" } } } },
+      });
+    } catch {}
+  });
+</script>
+{% endblock %}
