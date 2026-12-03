@@ -1,0 +1,197 @@
+{% extends "base.html" %}
+{% block content %}
+
+<!-- 1. INTRO VIDEO FIRST -->
+<section class="intro-video-section mb-5" aria-label="SKYCAST Intro Video">
+  <video id="intro-video" autoplay muted playsinline loop>
+    <source src="{{ url_for('static', filename='video/intro.mp4') }}" type="video/mp4" />
+    Your browser does not support HTML5 video.
+  </video>
+  <div class="intro-video-overlay">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3">
+      <div>
+        <span class="badge bg-info bg-opacity-25 text-info border border-info border-opacity-50 mb-2 px-3 py-2">
+          SKYCAST 3D ATMOSPHERIC PLATFORM
+        </span>
+        <h1 class="display-4 fw-bold text-white mb-2">SKYCAST</h1>
+        <p class="lead text-light mb-0" data-i18n="tagline">Real-Time Weather. Smarter Decisions.</p>
+      </div>
+      <div class="d-flex gap-2">
+        <button id="toggle-mute-btn" class="btn btn-glass text-white" type="button">
+          <i class="bi bi-volume-mute me-1"></i> Unmute
+        </button>
+        <a href="#hero-section" class="btn btn-sky">
+          Skip Intro <i class="bi bi-arrow-down ms-1"></i>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 2. HERO SECTION -->
+<section id="hero-section" class="glass-card p-4 p-md-5 mb-5">
+  <div class="row align-items-center g-4">
+    <div class="col-lg-7">
+      <h2 class="display-5 fw-bold mb-3">
+        Experience Weather in <span class="text-gradient">Real-Time 3D</span>
+      </h2>
+      <p class="fs-5 text-secondary mb-4">
+        Experience weather in a smarter way. Explore live conditions, forecasts and weather insights for cities around the world.
+      </p>
+
+      <form id="hero-search-form" class="search-wrapper d-flex flex-column flex-sm-row gap-2 mb-3">
+        <div class="flex-grow-1 position-relative">
+          <input
+            id="hero-city-input"
+            type="text"
+            class="form-control form-control-lg bg-transparent text-reset border-info border-opacity-50"
+            data-i18n-placeholder="searchPlaceholder"
+            placeholder="Search city (e.g. Chennai, London, Tokyo)..."
+            autocomplete="off"
+          />
+          <div id="hero-autocomplete" class="autocomplete-list d-none"></div>
+        </div>
+        <button type="submit" class="btn btn-sky btn-lg" data-i18n="exploreWeather">Explore Weather</button>
+        <button type="button" id="hero-geo-btn" class="btn btn-glass btn-lg" title="Use my location">
+          <i class="bi bi-geo-alt"></i>
+        </button>
+      </form>
+    </div>
+
+    <div class="col-lg-5">
+      <div id="hero-live-preview" class="glass-card p-4 text-center">
+        <div class="skeleton mx-auto mb-3" style="height: 28px; width: 60%;"></div>
+        <div class="skeleton mx-auto mb-2" style="height: 56px; width: 45%;"></div>
+        <div class="skeleton mx-auto" style="height: 20px; width: 70%;"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. WHY SKYCAST -->
+<section class="mb-5">
+  <h3 class="fw-bold mb-4">Why <span class="text-gradient">SKYCAST</span>?</h3>
+  <div class="row g-4">
+    <div class="col-md-4">
+      <div class="glass-card p-4 h-100">
+        <i class="bi bi-globe-americas fs-2 text-info mb-3 d-block"></i>
+        <h5 class="fw-bold">Interactive 3D Globe</h5>
+        <p class="text-secondary mb-0">Explore global weather markers on a rotating Three.js Earth with live city telemetry.</p>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="glass-card p-4 h-100">
+        <i class="bi bi-graph-up-arrow fs-2 text-warning mb-3 d-block"></i>
+        <h5 class="fw-bold">Precision Analytics</h5>
+        <p class="text-secondary mb-0">Visualize 5-day temperature ranges, humidity shifts, and wind trends with Chart.js.</p>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="glass-card p-4 h-100">
+        <i class="bi bi-lightning-charge fs-2 text-purple mb-3 d-block" style="color: var(--accent-purple);"></i>
+        <h5 class="fw-bold">Weather-Reactive 3D</h5>
+        <p class="text-secondary mb-0">Dynamic atmospheric particles adapt automatically to live sun, rain, snow, or storms.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. QUICK EXPLORE GRID -->
+<section class="row g-4 mb-4">
+  <div class="col-md-6 col-lg-3">
+    <a href="/dashboard" class="text-decoration-none text-reset">
+      <div class="glass-card p-4 h-100">
+        <i class="bi bi-speedometer2 fs-3 text-info mb-2 d-block"></i>
+        <h6 class="fw-bold">Weather Dashboard</h6>
+        <p class="small text-secondary mb-0">Full live telemetry, sun arc, and smart recommendations.</p>
+      </div>
+    </a>
+  </div>
+  <div class="col-md-6 col-lg-3">
+    <a href="/globe" class="text-decoration-none text-reset">
+      <div class="glass-card p-4 h-100">
+        <i class="bi bi-globe fs-3 text-info mb-2 d-block"></i>
+        <h6 class="fw-bold">3D Weather Globe</h6>
+        <p class="small text-secondary mb-0">Rotate the 3D Earth and inspect major global cities.</p>
+      </div>
+    </a>
+  </div>
+  <div class="col-md-6 col-lg-3">
+    <a href="/comparison" class="text-decoration-none text-reset">
+      <div class="glass-card p-4 h-100">
+        <i class="bi bi-columns-gap fs-3 text-info mb-2 d-block"></i>
+        <h6 class="fw-bold">City Comparison</h6>
+        <p class="small text-secondary mb-0">Compare temperature, wind, and humidity side by side.</p>
+      </div>
+    </a>
+  </div>
+  <div class="col-md-6 col-lg-3">
+    <a href="/analytics" class="text-decoration-none text-reset">
+      <div class="glass-card p-4 h-100">
+        <i class="bi bi-bar-chart-line fs-3 text-info mb-2 d-block"></i>
+        <h6 class="fw-bold">Weather Analytics</h6>
+        <p class="small text-secondary mb-0">Interactive charts for forecast trends and daily ranges.</p>
+      </div>
+    </a>
+  </div>
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const video = document.getElementById("intro-video");
+    const muteBtn = document.getElementById("toggle-mute-btn");
+    if (video && muteBtn) {
+      muteBtn.addEventListener("click", () => {
+        video.muted = !video.muted;
+        muteBtn.innerHTML = video.muted
+          ? '<i class="bi bi-volume-mute me-1"></i> Unmute'
+          : '<i class="bi bi-volume-up me-1"></i> Mute';
+      });
+    }
+
+    async function loadPreview(city) {
+      const box = document.getElementById("hero-live-preview");
+      try {
+        const data = await SKYCAST.apiGet(`/api/weather?city=${encodeURIComponent(city)}`);
+        SKYCAST.setCity(data.city);
+        if (window.SKYCAST_3D) window.SKYCAST_3D.setWeatherVisual(data.condition, data.is_night);
+        box.innerHTML = `
+          <div class="small text-info fw-semibold mb-1">LIVE WEATHER PREVIEW</div>
+          <h4 class="fw-bold mb-1">${data.city}, ${data.country}</h4>
+          <div class="display-3 fw-bold my-2">${SKYCAST.formatTemp(data.temp)}</div>
+          <div class="text-secondary mb-3">${data.description}</div>
+          <div class="d-flex justify-content-around small text-secondary border-top border-secondary border-opacity-25 pt-3">
+            <span><i class="bi bi-droplet me-1 text-info"></i>${data.humidity}%</span>
+            <span><i class="bi bi-wind me-1 text-info"></i>${data.wind_speed} m/s</span>
+            <span><i class="bi bi-speedometer2 me-1 text-info"></i>${data.pressure} hPa</span>
+          </div>
+        `;
+      } catch (err) {
+        box.innerHTML = `<div class="text-warning small">${err.message}</div>`;
+      }
+    }
+
+    loadPreview(SKYCAST.getCity());
+    window.addEventListener("skycast:unitChange", () => loadPreview(SKYCAST.getCity()));
+
+    SKYCAST.setupAutocomplete("hero-city-input", "hero-autocomplete", (city) => {
+      SKYCAST.setCity(city);
+      window.location.href = `/dashboard?city=${encodeURIComponent(city)}`;
+    });
+
+    document.getElementById("hero-search-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const city = document.getElementById("hero-city-input").value.trim() || SKYCAST.getCity();
+      SKYCAST.setCity(city);
+      window.location.href = `/dashboard?city=${encodeURIComponent(city)}`;
+    });
+
+    document.getElementById("hero-geo-btn").addEventListener("click", () => {
+      SKYCAST.detectLocation((data) => loadPreview(data.city));
+    });
+  });
+</script>
+{% endblock %}
