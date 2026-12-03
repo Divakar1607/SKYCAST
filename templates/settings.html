@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 class="fw-bold mb-4">Platform <span class="text-gradient">Settings</span></h2>
+<div class="row g-4">
+  <div class="col-md-6">
+    <div class="glass-card p-4 h-100">
+      <h5 class="fw-bold mb-3">Display &amp; Units</h5>
+      <div class="mb-3">
+        <label class="form-label small text-secondary">Temperature Unit</label>
+        <div class="d-flex gap-2">
+          <button class="btn btn-glass" onclick="SKYCAST.setUnit('C')">Celsius (°C)</button>
+          <button class="btn btn-glass" onclick="SKYCAST.setUnit('F')">Fahrenheit (°F)</button>
+          <button class="btn btn-glass" onclick="SKYCAST.setUnit('K')">Kelvin (K)</button>
+        </div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label small text-secondary">Theme</label><br />
+        <button class="btn btn-glass" onclick="SKYCAST.toggleTheme()">Toggle Light / Dark Theme</button>
+      </div>
+      <div>
+        <label class="form-label small text-secondary">Language</label>
+        <div class="d-flex gap-2">
+          <button class="btn btn-glass" onclick="SKYCAST.setLang('en')">English</button>
+          <button class="btn btn-glass" onclick="SKYCAST.setLang('ta')">தமிழ் (Tamil)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="glass-card p-4 h-100">
+      <h5 class="fw-bold mb-3">Weather Notifications</h5>
+      <p class="small text-secondary">Receive browser alerts for rain forecasts or high temperatures.</p>
+      <button id="enable-notif-btn" class="btn btn-sky">Enable Browser Notifications</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  document.getElementById("enable-notif-btn").addEventListener("click", async () => {
+    if (!("Notification" in window)) {
+      alert("Browser notifications are not supported.");
+      return;
+    }
+    const perm = await Notification.requestPermission();
+    if (perm === "granted") {
+      new Notification("SKYCAST Notifications Enabled", { body: "You will be notified of key weather updates." });
+    } else {
+      alert("Notification permission was not granted.");
+    }
+  });
+</script>
+{% endblock %}

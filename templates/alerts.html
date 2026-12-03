@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 class="fw-bold mb-4">Weather <span class="text-gradient">Alerts</span></h2>
+<div class="glass-card p-4">
+  <div class="d-flex align-items-start gap-3">
+    <i class="bi bi-exclamation-triangle fs-2 text-warning"></i>
+    <div>
+      <h5 class="fw-bold">Official Weather Alerts</h5>
+      <p class="text-secondary mb-2">
+        Government-issued severe weather alerts require the OpenWeather One Call API 3.0 subscription.
+        When using the standard free OpenWeather Current &amp; Forecast APIs, official alert feeds are unavailable.
+      </p>
+      <p class="small text-info mb-0">
+        Tip: You can still enable browser notifications in <a href="/settings" class="text-info">Settings</a> for rain or high-temperature thresholds detected in your city's live forecast.
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}
